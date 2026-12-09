@@ -1,0 +1,16 @@
+bin/
+obj/
+.tools/
+.build/
+_upstream/
+node_modules/
+.tmp/
+.dsh-cost/
+tests/scenarios/out/
+tests/scenarios/__pycache__/
+dist/
+*.user
+*.suo
+*.iso
+autounattend.xml
+docs/PLAN-v2.md

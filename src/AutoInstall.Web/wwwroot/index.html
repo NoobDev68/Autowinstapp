@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Autowinstapp — генератор autounattend.xml</title>
+  <link rel="icon" href="/logo.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img class="brand-logo" src="/logo.png" alt="Autowinstapp">
+    </div>
+    <nav class="modes" id="modes" hidden aria-label="Режим работы">
+      <button type="button" data-mode="answer"></button>
+      <button type="button" data-mode="capture"></button>
+    </nav>
+    <div class="top-actions">
+      <button type="button" class="icon-btn home-btn" id="btn-home" hidden aria-label="Главная" title="Главная"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V21h13V9.5"/></svg></button>
+      <div class="lang-switch" id="lang-switch" role="group" aria-label="Язык интерфейса">
+        <button type="button" data-lang="ru">RU</button>
+        <button type="button" data-lang="en">EN</button>
+      </div>
+      <button type="button" class="icon-btn theme-btn" id="btn-theme" aria-label="Тема оформления"></button>
+      <button type="button" class="chip-btn" id="package-chip" hidden></button>
+    </div>
+    <div class="actions-group" id="answer-actions">
+      <button type="button" class="btn ghost" id="btn-import" title="Импортировать настройки из ранее созданного файла">Импорт XML</button>
+      <input type="file" id="file-import" accept=".xml,text/xml,application/xml" hidden>
+      <div class="menu-wrap">
+        <button type="button" class="btn ghost" id="btn-presets">Пресеты <span class="caret">▾</span></button>
+        <div class="menu" id="preset-menu" hidden>
+          <button type="button" data-preset="default"><span class="preset-title">По умолчанию</span> <small>Сбросить всё</small></button>
+          <button type="button" data-preset="minimal"><span class="preset-title">Минимальный набор</span> <small>Только необходимое</small></button>
+          <button type="button" data-preset="localuser"><span class="preset-title">Один локальный пользователь</span> <small>Example без пароля</small></button>
+        </div>
+      </div>
+      <button type="button" class="btn ghost" id="btn-preview">Предпросмотр</button>
+      <div class="actions-right">
+        <button type="button" class="btn ghost" id="btn-inject" hidden>Вшить в ISO…</button>
+        <button type="button" class="btn primary" id="btn-generate">Скачать XML</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="home" id="view-home" hidden>
+    <div class="home-inner">
+      <h1 id="home-title"></h1>
+      <p class="home-lead" id="home-lead"></p>
+      <div class="home-cards" id="home-cards"></div>
+      <p class="home-hint" id="home-hint"></p>
+    </div>
+  </main>
+
+  <div class="app" id="view-answer" hidden>
+    <aside class="sidebar">
+      <div class="side-title" id="side-title">Разделы</div>
+      <nav id="nav"></nav>
+      <div class="side-foot">
+        <p id="side-note">Все настройки применяются в одном файле. Скачайте его и положите в корень установочной флешки.</p>
+        <p class="muted" id="side-muted">Генерация выполняется локально, интернет не нужен.</p>
+      </div>
+    </aside>
+
+    <main id="main">
+      <form id="form" autocomplete="off">
+        <div id="sections"></div>
+      </form>
+      <footer class="page-foot">
+        <span id="page-foot">На основе открытой библиотеки <a href="https://github.com/cschneegans/unattend-generator" target="_blank" rel="noreferrer">unattend-generator</a> (MIT).</span>
+        <a class="support-link" href="https://pay.cloudtips.ru/p/a87b504b" target="_blank" rel="noreferrer">Поддержать автора</a>
+      </footer>
+    </main>
+  </div>
+
+  <div class="app" id="view-capture" hidden>
+    <aside class="sidebar">
+      <div class="side-title" id="capture-side-title">Шаги</div>
+      <nav class="steps" id="capture-nav"></nav>
+      <div class="side-foot">
+        <p id="capture-note"></p>
+      </div>
+    </aside>
+    <main id="capture-main">
+      <div class="steps-list" id="capture-steps"></div>
+      <input type="file" id="file-winget" accept=".json,application/json" hidden>
+      <footer class="page-foot">
+        <span id="capture-foot"></span>
+        <a class="support-link" href="https://pay.cloudtips.ru/p/a87b504b" target="_blank" rel="noreferrer">Поддержать автора</a>
+      </footer>
+    </main>
+  </div>
+
+  <dialog id="preview-dialog">
+    <div class="dialog-head">
+      <h2 id="preview-title">Предпросмотр autounattend.xml</h2>
+      <div class="dialog-actions">
+        <button type="button" class="btn ghost" id="btn-copy-preview">Копировать</button>
+        <button type="button" class="btn" id="btn-close-preview">Закрыть</button>
+      </div>
+    </div>
+    <pre id="preview-xml"></pre>
+  </dialog>
+
+  <dialog id="iso-dialog">
+    <div class="dialog-head">
+      <h2 id="iso-title">Что вшить в ISO</h2>
+      <div class="dialog-actions">
+        <button type="button" class="btn ghost" id="btn-iso-cancel">Отмена</button>
+        <button type="button" class="btn primary" id="btn-iso-build">Собрать ISO…</button>
+      </div>
+    </div>
+    <div class="dialog-body">
+      <label class="check"><input type="checkbox" id="iso-answer" checked><span id="iso-answer-label">Файл ответов autounattend.xml</span></label>
+      <p class="hint" id="iso-answer-hint"></p>
+      <label class="check"><input type="checkbox" id="iso-package"><span id="iso-package-label">Снимок: программы, данные и настройки Windows</span></label>
+      <p class="hint" id="iso-package-hint"></p>
+      <p class="note" id="iso-note"></p>
+    </div>
+  </dialog>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+  <div id="busy" hidden><div class="spinner"></div><span id="busy-text">Генерация…</span></div>
+
+  <script src="i18n.js"></script>
+  <script src="app.js"></script>
+  <script src="snapshot.js"></script>
+</body>
+</html>
