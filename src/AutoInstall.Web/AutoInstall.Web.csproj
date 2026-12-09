@@ -8,7 +8,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>Autowinstapp</AssemblyName>
     <RootNamespace>AutoInstall.Web</RootNamespace>
-    <Version>1.4.0</Version>
+    <Version>1.4.1</Version>
     <Product>Autowinstapp</Product>
     <AssemblyTitle>Autowinstapp</AssemblyTitle>
     <Description>Генератор файлов ответов autounattend.xml для Windows 10/11</Description>

@@ -1,7 +1,7 @@
 # Autowinstapp
 
 ![Windows 10/11](https://img.shields.io/badge/Windows-10%2F11-0078D4?logo=windows&logoColor=white)
-![Version 1.4.0](https://img.shields.io/badge/version-1.4.0-blue)
+![Version 1.4.1](https://img.shields.io/badge/version-1.4.1-blue)
 ![.NET 8](https://img.shields.io/badge/.NET-8-512BD4?logo=dotnet&logoColor=white)
 ![Portable](https://img.shields.io/badge/portable-no%20install-brightgreen)
 
@@ -65,7 +65,7 @@ Runtime** (обычно уже установлен вместе с Edge); ес�
 **Контрольная сумма** (SHA256):
 
 ```
-dc97e83e28a29914917821d2f25363180682a890afe592690ca05489a18d3e4d
+5a058da927e21f04b8c28ee3f291733d250869ca0d46be4b290506b1136c4152
 ```
 
 Проверка в PowerShell:
@@ -196,38 +196,6 @@ dotnet publish src\AutoInstall.Web\AutoInstall.Web.csproj -c Release -r win-x64 
   --self-contained true -p:PublishSingleFile=false `
   -p:DebugType=None -p:IsTransformWebConfigDisabled=true -p:StaticWebAssetsEnabled=false `
   -o dist\Autowinstapp
-```
-
-## Тесты
-
-```powershell
-# 1. Сверка с образцом autounattend.xml (нужен .NET SDK)
-dotnet run --project tests\SmokeTest\SmokeTest.csproj -c Release
-
-# 2. Сверка сценариев с онлайн-сервисом (нужен интернет)
-dist\Autowinstapp\Autowinstapp.exe --server
-python tests\scenarios\run.py
-
-# 3. Встраивание в ISO (нужен oscdimg.exe из Windows ADK)
-#    Вместо пути к XML можно указать «-», чтобы собрать образ только со снимком.
-dotnet run --project tests\IsoTest\IsoTest.csproj -c Release -- `
-  <7z.exe> <oscdimg.exe> <исходный.iso> <новый.iso> <autounattend.xml|->
-```
-
-Режим `--server` запускает только локальный сервер без окна и используется для
-автоматических проверок.
-
-## Структура
-
-```
-src/
-  UnattendGenerator/   открытая библиотека генерации XML (MIT, vendored)
-  AutoInstall.Core/    связка полей формы с моделью Configuration, вшивание в ISO
-  AutoInstall.Web/     окно WebView2, локальный сервер, снимок и интерфейс
-tests/
-  SmokeTest/           сверка с образцом autounattend.xml
-  IsoTest/             ручная проверка встраивания в ISO
-  scenarios/           сверка с онлайн-сервисом по сценариям
 ```
 
 ## Лицензия

@@ -123,9 +123,12 @@ a:hover { text-decoration: underline; }
 .menu-wrap { position: relative; }
 .menu {
   position: absolute;
-  right: 0;
+  left: 0;
   top: calc(100% + 6px);
   min-width: 280px;
+  max-width: min(360px, calc(100vw - 32px));
+  max-height: 70vh;
+  overflow-y: auto;
   background: #fff;
   border: 1px solid var(--line);
   border-radius: 10px;
@@ -150,6 +153,28 @@ a:hover { text-decoration: underline; }
 }
 .menu button:hover { background: var(--accent-soft); }
 .menu small { color: var(--muted); font-size: 12px; }
+
+.menu-sep { height: 1px; margin: 6px 4px; background: var(--line); }
+.menu-row { display: flex; align-items: stretch; }
+.menu-row .menu-item { flex: 1 1 auto; min-width: 0; }
+.menu .menu-del {
+  display: flex;
+  flex: 0 0 34px;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 16px;
+  cursor: pointer;
+}
+.menu .menu-del:hover { background: #fbe9e7; color: var(--danger); }
+html[data-theme="dark"] .menu .menu-del:hover { background: #3a1c22; color: #ff9b8f; }
+dialog.narrow { width: min(460px, 94vw); }
 
 /* ---------- Layout ---------- */
 

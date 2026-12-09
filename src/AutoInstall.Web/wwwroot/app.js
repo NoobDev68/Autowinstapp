@@ -26,6 +26,20 @@ const CHROME = {
     presetDefault: '<span class="preset-title">По умолчанию</span> <small>Сбросить всё</small>',
     presetMinimal: '<span class="preset-title">Минимальный набор</span> <small>Только необходимое</small>',
     presetLocal: '<span class="preset-title">Один локальный пользователь</span> <small>Example без пароля</small>',
+    presetSave: 'Сохранить как пресет…',
+    presetSaveHint: 'Текущие настройки формы',
+    presetTitle: 'Сохранить пресет',
+    presetNameLabel: 'Название пресета',
+    presetPlaceholder: 'Например, «Рабочая машина»',
+    presetHint: 'Пресет сохранит текущие значения формы и появится в меню «Пресеты».',
+    presetCancel: 'Отмена',
+    presetSaveButton: 'Сохранить',
+    presetSaved: 'Пресет сохранён: ',
+    presetDeleted: 'Пресет удалён: ',
+    presetApplied: 'Пресет применён: ',
+    presetNameRequired: 'Введите название пресета.',
+    presetDelete: 'Удалить пресет',
+    presetConfirmDelete: (name) => `Удалить пресет «${name}»?`,
     sideTitle: 'Разделы',
     sideNote: 'Все настройки применяются в одном файле. Скачайте его и положите в корень установочной флешки.',
     sideMuted: 'Генерация выполняется локально, интернет не нужен.',
@@ -73,6 +87,20 @@ const CHROME = {
     presetDefault: '<span class="preset-title">Defaults</span> <small>Reset everything</small>',
     presetMinimal: '<span class="preset-title">Minimal set</span> <small>Only the essentials</small>',
     presetLocal: '<span class="preset-title">Single local user</span> <small>Example without password</small>',
+    presetSave: 'Save as preset…',
+    presetSaveHint: 'Current form values',
+    presetTitle: 'Save preset',
+    presetNameLabel: 'Preset name',
+    presetPlaceholder: 'For example, “Work machine”',
+    presetHint: 'The preset stores the current form values and appears in the “Presets” menu.',
+    presetCancel: 'Cancel',
+    presetSaveButton: 'Save',
+    presetSaved: 'Preset saved: ',
+    presetDeleted: 'Preset deleted: ',
+    presetApplied: 'Preset applied: ',
+    presetNameRequired: 'Enter a preset name.',
+    presetDelete: 'Delete preset',
+    presetConfirmDelete: (name) => `Delete the preset “${name}”?`,
     sideTitle: 'Sections',
     sideNote: 'All settings are written to a single file. Put it in the root of the installation USB drive.',
     sideMuted: 'Generation runs locally; no internet connection is required.',
@@ -159,6 +187,7 @@ function applyChrome() {
   if (presets[0]) presets[0].innerHTML = c.presetDefault;
   if (presets[1]) presets[1].innerHTML = c.presetMinimal;
   if (presets[2]) presets[2].innerHTML = c.presetLocal;
+  renderCustomPresets();
   $('#side-title').textContent = c.sideTitle;
   $('#side-note').textContent = c.sideNote;
   $('#side-muted').textContent = c.sideMuted;
@@ -1315,6 +1344,136 @@ function applyPreset(name) {
   toast(name === 'default' ? 'Форма сброшена к значениям по умолчанию.' : 'Пресет применён.', 'ok');
 }
 
+/* ------------------------------ свои пресеты ------------------------------ */
+
+const PRESETS_KEY = 'autoinstall.presets';
+let customPresets = [];
+
+function loadPresets() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(PRESETS_KEY) || '[]');
+    customPresets = Array.isArray(saved)
+      ? saved.filter((item) => item && typeof item.name === 'string' && item.values && typeof item.values === 'object')
+      : [];
+  } catch {
+    customPresets = [];
+  }
+}
+
+function storePresets() {
+  localStorage.setItem(PRESETS_KEY, JSON.stringify(customPresets));
+}
+
+function renderCustomPresets() {
+  const c = CHROME[lang];
+  const block = $('#custom-presets');
+  if (block) {
+    block.innerHTML = customPresets.map((preset, index) => `
+      <div class="menu-row">
+        <button type="button" class="menu-item" data-saved-preset="${index}">
+          <span class="preset-title">${esc(preset.name)}</span>
+          <small>${esc(preset.saved || '')}</small>
+        </button>
+        <button type="button" class="menu-del" data-delete-preset="${index}" title="${esc(c.presetDelete)}" aria-label="${esc(c.presetDelete)}">×</button>
+      </div>`).join('');
+  }
+
+  const saveButton = $('#btn-save-preset');
+  if (saveButton) {
+    saveButton.innerHTML = `<span class="preset-title">${esc(c.presetSave)}</span> <small>${esc(c.presetSaveHint)}</small>`;
+  }
+
+  const separator = $('#presets-sep');
+  if (separator) separator.hidden = customPresets.length === 0;
+  const title = $('#preset-title');
+  if (title) title.textContent = c.presetTitle;
+  const nameLabel = $('#preset-name-label');
+  if (nameLabel) nameLabel.textContent = c.presetNameLabel;
+  const nameInput = $('#preset-name');
+  if (nameInput) nameInput.placeholder = c.presetPlaceholder;
+  const hint = $('#preset-hint');
+  if (hint) hint.textContent = c.presetHint;
+  const cancel = $('#btn-preset-cancel');
+  if (cancel) cancel.textContent = c.presetCancel;
+  const save = $('#btn-preset-save');
+  if (save) save.textContent = c.presetSaveButton;
+}
+
+function applySavedValues(values) {
+  for (const key of Object.keys(state)) delete state[key];
+  Object.assign(state, structuredClone(values));
+  if (typeof state.ProcessorArchitecture === 'string') {
+    state.ProcessorArchitecture = [state.ProcessorArchitecture];
+  }
+  if (!Array.isArray(state.ProcessorArchitecture) || state.ProcessorArchitecture.length === 0) {
+    state.ProcessorArchitecture = ['amd64'];
+  }
+  const accountIndex = highestIndex('AccountName');
+  ui.accounts = accountIndex >= 0 ? accountIndex + 1 : 2;
+  for (const phase of Object.keys(ui.scripts)) {
+    ui.scripts[phase] = Math.max(1, highestIndex(`${phase}Script`) + 1);
+  }
+  renderAll();
+}
+
+function openPresetDialog() {
+  const c = CHROME[lang];
+  $('#preset-menu').hidden = true;
+  $('#preset-name').value = '';
+  $('#btn-preset-save').textContent = c.presetSaveButton;
+  $('#preset-dialog').showModal();
+  setTimeout(() => $('#preset-name').focus(), 40);
+}
+
+function saveCurrentPreset() {
+  const c = CHROME[lang];
+  const name = $('#preset-name').value.trim();
+  if (!name) {
+    toast(c.presetNameRequired, 'error');
+    return;
+  }
+
+  const saved = new Date().toLocaleString(lang === 'en' ? 'en-GB' : 'ru-RU', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit'
+  });
+  const values = structuredClone(state);
+  const existing = customPresets.find((item) => item.name.toLowerCase() === name.toLowerCase());
+  if (existing) {
+    existing.values = values;
+    existing.saved = saved;
+  } else {
+    customPresets.push({ name, saved, values });
+  }
+
+  storePresets();
+  renderCustomPresets();
+  $('#preset-dialog').close();
+  toast(c.presetSaved + name, 'ok');
+}
+
+function applySavedPreset(index) {
+  const c = CHROME[lang];
+  const preset = customPresets[index];
+  if (!preset) return;
+  applySavedValues(preset.values);
+  toast(c.presetApplied + preset.name, 'ok');
+}
+
+function deleteCustomPreset(index) {
+  const c = CHROME[lang];
+  const preset = customPresets[index];
+  if (!preset) return;
+  if (!window.confirm(c.presetConfirmDelete(preset.name))) return;
+  customPresets.splice(index, 1);
+  storePresets();
+  renderCustomPresets();
+  toast(c.presetDeleted + preset.name, 'ok');
+}
+
 async function importFile(file) {
   const text = await file.text();
   const comment = text.match(/<!--([\s\S]*?)-->/);
@@ -1541,6 +1700,24 @@ function bindEvents() {
       handleAction(actionElement.dataset.action, actionElement);
       return;
     }
+    const savedPreset = event.target.closest('[data-saved-preset]');
+    if (savedPreset) {
+      event.preventDefault();
+      applySavedPreset(Number(savedPreset.dataset.savedPreset));
+      $('#preset-menu').hidden = true;
+      return;
+    }
+    const deletePresetElement = event.target.closest('[data-delete-preset]');
+    if (deletePresetElement) {
+      event.preventDefault();
+      deleteCustomPreset(Number(deletePresetElement.dataset.deletePreset));
+      return;
+    }
+    if (event.target.closest('#btn-save-preset')) {
+      event.preventDefault();
+      openPresetDialog();
+      return;
+    }
     const presetElement = event.target.closest('[data-preset]');
     if (presetElement) {
       event.preventDefault();
@@ -1625,6 +1802,18 @@ function bindEvents() {
     if (event.target === $('#preview-dialog')) $('#preview-dialog').close();
   });
 
+  $('#btn-preset-cancel').addEventListener('click', () => $('#preset-dialog').close());
+  $('#btn-preset-save').addEventListener('click', saveCurrentPreset);
+  $('#preset-name').addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      saveCurrentPreset();
+    }
+  });
+  $('#preset-dialog').addEventListener('click', (event) => {
+    if (event.target === $('#preset-dialog')) $('#preset-dialog').close();
+  });
+
   $('#btn-iso-cancel').addEventListener('click', () => $('#iso-dialog').close());
   $('#iso-dialog').addEventListener('change', renderIsoDialog);
   $('#iso-dialog').addEventListener('click', (event) => {
@@ -1657,6 +1846,7 @@ async function init() {
     theme = localStorage.getItem('autoinstall.theme') ||
       (window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
     document.documentElement.lang = lang;
+    loadPresets();
     applyChrome();
     initState();
     renderAll();

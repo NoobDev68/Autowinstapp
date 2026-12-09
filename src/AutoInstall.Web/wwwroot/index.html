@@ -34,6 +34,9 @@
           <button type="button" data-preset="default"><span class="preset-title">По умолчанию</span> <small>Сбросить всё</small></button>
           <button type="button" data-preset="minimal"><span class="preset-title">Минимальный набор</span> <small>Только необходимое</small></button>
           <button type="button" data-preset="localuser"><span class="preset-title">Один локальный пользователь</span> <small>Example без пароля</small></button>
+          <div class="menu-sep" id="presets-sep" hidden></div>
+          <div id="custom-presets"></div>
+          <button type="button" id="btn-save-preset"><span class="preset-title">Сохранить как пресет…</span> <small>Текущие настройки формы</small></button>
         </div>
       </div>
       <button type="button" class="btn ghost" id="btn-preview">Предпросмотр</button>
@@ -117,6 +120,23 @@
       <label class="check"><input type="checkbox" id="iso-package"><span id="iso-package-label">Снимок: программы, данные и настройки Windows</span></label>
       <p class="hint" id="iso-package-hint"></p>
       <p class="note" id="iso-note"></p>
+    </div>
+  </dialog>
+
+  <dialog id="preset-dialog" class="narrow">
+    <div class="dialog-head">
+      <h2 id="preset-title">Сохранить пресет</h2>
+      <div class="dialog-actions">
+        <button type="button" class="btn ghost" id="btn-preset-cancel">Отмена</button>
+        <button type="button" class="btn primary" id="btn-preset-save">Сохранить</button>
+      </div>
+    </div>
+    <div class="dialog-body">
+      <label class="field">
+        <span class="label" id="preset-name-label">Название пресета</span>
+        <input type="text" id="preset-name" maxlength="60" placeholder="Например, «Рабочая машина»">
+      </label>
+      <p class="hint" id="preset-hint">Пресет сохранит текущие значения формы и появится в меню «Пресеты».</p>
     </div>
   </dialog>
 
