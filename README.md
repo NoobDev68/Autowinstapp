@@ -14,6 +14,7 @@
 при восстановлении.
 
 [**Скачать**](https://github.com/NoobDev68/Autowinstapp/releases/latest) ·
+[**Инструкция**](Help.md) ·
 [**Отблагодарить автора**](https://pay.cloudtips.ru/p/a87b504b) ·
 [**Я на Boosty**](https://boosty.to/threer)
 
